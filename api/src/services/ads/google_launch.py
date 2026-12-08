@@ -109,7 +109,12 @@ async def launch_google(
     campaign_cfg = rendered.get("campaign") or {}
     ad_group_cfg = rendered.get("ad_group") or {}
     rsa_cfg = rendered.get("rsa") or {}
-    daily_budget = int(budget_cents or campaign_cfg.get("daily_budget_cents") or 5000)
+    raw_budget = budget_cents if budget_cents is not None else campaign_cfg.get("daily_budget_cents")
+    if isinstance(raw_budget, str) and raw_budget.isascii() and raw_budget.isdecimal():
+        raw_budget = int(raw_budget)
+    if type(raw_budget) is not int or raw_budget < 1:
+        raise GoogleLaunchError("A positive daily_budget_cents is required")
+    daily_budget = raw_budget
     budget_micros = daily_budget * 10000
     budget_resp = await _post(
         f"/customers/{customer_id}/campaignBudgets:mutate",

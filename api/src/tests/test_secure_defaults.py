@@ -67,3 +67,17 @@ async def test_meta_budget_required_before_provider_call():
         with pytest.raises(MetaLaunchError, match="daily_budget_cents"):
             await launch_meta(connection=connection, rendered={}, answers={}, name="Example")
         post.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_google_budget_required_before_provider_call():
+    from src.services.ads.google_launch import GoogleLaunchError, launch_google
+
+    connection = SimpleNamespace(customer_id="123-456-7890")
+    poster = AsyncMock()
+    with patch("src.services.ads.google_launch.is_configured", return_value=True), patch(
+        "src.services.ads.google_launch._refresh_access_token", new_callable=AsyncMock, return_value="fixture"
+    ):
+        with pytest.raises(GoogleLaunchError, match="daily_budget_cents"):
+            await launch_google(connection=connection, rendered={}, answers={}, name="Example", poster=poster)
+    poster.assert_not_awaited()
