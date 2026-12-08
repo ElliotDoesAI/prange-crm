@@ -1,0 +1,12 @@
+[project]
+name = "crm-telephony"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=43", "fastapi>=0.115", "httpx>=0.27", "uvicorn>=0.30"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]

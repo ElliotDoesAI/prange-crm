@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.expo/
+web-build/
+.env*
+!.env.example
+*.log
+*.p8
+*.p12
+*.jks
+*.pem
+*.key
+*.mobileprovision
+play-service-account.json

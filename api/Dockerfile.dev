@@ -1,0 +1,23 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV BUILD_COMMIT_SHA=local
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+
+COPY pyproject.toml .
+RUN python -c "import pathlib,tomllib; p=tomllib.load(open('pyproject.toml','rb')); pathlib.Path('/tmp/requirements-local.txt').write_text('\\n'.join(p['project']['dependencies'] + p['project']['optional-dependencies']['local']) + '\\n')" \
+    && pip install --no-cache-dir -r /tmp/requirements-local.txt \
+    && rm /tmp/requirements-local.txt
+
+COPY src/ src/
+COPY alembic.ini .
+COPY alembic/ alembic/
+
+EXPOSE 8000
+
+CMD ["uvicorn", "src.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "src"]

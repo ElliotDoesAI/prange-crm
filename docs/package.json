@@ -1,0 +1,19 @@
+{
+  "name": "crm-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Application guides and API reference",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.41.0",
+    "astro": "^7.3.5",
+    "sharp": "^0.35.5"
+  }
+}
