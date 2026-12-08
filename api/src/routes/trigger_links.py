@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db, get_db_public
 from src.core.dependencies import OrgContext, get_current_org
-from src.core.permissions import require_not_client
+from src.core.permissions import enforce_module, require_not_client
 from src.routes._http import bind_scope, http_errors
 from src.services.acquisition import trigger_link_redirect as trigger_link_redirect_app
 from src.services.acquisition import trigger_links as trigger_links_app
@@ -127,3 +127,6 @@ async def redirect_qr(code: str, db: AsyncSession = Depends(get_db_public)) -> R
     return Response(
         content=svg, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=300"}
     )
+
+
+enforce_module(router, "attribution")

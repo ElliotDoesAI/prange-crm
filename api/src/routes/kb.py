@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db
 from src.core.dependencies import OrgContext, get_current_org
-from src.core.permissions import require_not_client
+from src.core.permissions import enforce_module, require_not_client
 from src.routes._http import bind_scope, http_errors
 from src.services.creative import kb as kb_app
 from src.services.creative._kb import _MAX_ARTICLE_CHARS, _MAX_UPLOAD_BYTES, ALLOWED_UPLOAD_EXTS
@@ -164,3 +164,6 @@ async def kb_status(
     with http_errors():
         row = await kb_app(bind_scope(db, org)).status()
     return KbStatusOut(**row)
+
+
+enforce_module(router, "settings")

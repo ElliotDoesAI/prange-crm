@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.config import settings
+from src.core.permissions import enforce_module
 from src.core.database import get_db
 from src.core.dependencies import OrgContext, get_current_org
 from src.integrations import google_mail, supabase_admin
@@ -191,3 +192,6 @@ async def remove_staff(
     _require_mutating_role(org)
     with http_errors():
         return await staff_app(bind_scope(db, org)).remove(user_id)
+
+
+enforce_module(router, "settings")

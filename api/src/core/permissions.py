@@ -36,7 +36,7 @@ def _effective_matrix(member: OrgMember, perm_set: PermissionSet | None) -> dict
     if member.role in ADMIN_MEMBER_ROLES:
         return {m: {"enabled": True, "view": True, "edit": True} for m in MODULES}
     if perm_set is None:
-        return {m: {"enabled": True, "view": True, "edit": True} for m in MODULES}
+        return {m: {"enabled": False, "view": False, "edit": False} for m in MODULES}
     assigned = perm_set.matrix or {}
     factory = factory_matrix_for_set(name=perm_set.name, role_kind=perm_set.role_kind)
     _deny = {"enabled": False, "view": False, "edit": False}
@@ -139,6 +139,7 @@ def enforce_module(
     module: str,
     *,
     overrides: dict[str, str] | None = None,
+    exempt_paths: tuple[str, ...] = (),
     read_posts: "frozenset[str] | set[str] | tuple[str, ...] | list[str] | None" = None,
 ) -> None:
     if module not in MODULES:
@@ -146,7 +147,7 @@ def enforce_module(
     overrides = overrides or {}
     read_posts = read_posts or ()
     for route in router.routes:
-        if not route_is_org_scoped(route):
+        if not route_is_org_scoped(route) or route.path in exempt_paths:
             continue
         org_dependency = get_current_org
         mod = module

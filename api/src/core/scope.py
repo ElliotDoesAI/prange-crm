@@ -16,6 +16,7 @@ class Viewer:
     assigned_data_only: bool
     actor: str
     impersonating: bool
+    is_client: bool = False
 
     @classmethod
     def of(cls, org: Any, *, actor: str | None = None) -> "Viewer":
@@ -38,6 +39,7 @@ class Viewer:
         return cls(
             user_id=org.user.user_id,
             assignment_user_id=getattr(member, "user_id", None) or org.user.user_id,
+            is_client=bool(getattr(member, "is_client", False)),
             role=getattr(member, "role", "") or "",
             assigned_data_only=bool(getattr(member, "assigned_data_only", False)),
             actor=actor if actor is not None else str(org.user.user_id),

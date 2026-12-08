@@ -21,7 +21,11 @@ async def resolve_team_org(db: AsyncSession, user_id: uuid.UUID) -> uuid.UUID | 
         await db.execute(
             select(Organization.id, Organization.org_type)
             .join(OrgMember, OrgMember.org_id == Organization.id)
-            .where(OrgMember.user_id == user_id, Organization.org_type.in_(TEAM_ORG_TYPES))
+            .where(
+                OrgMember.user_id == user_id,
+                OrgMember.is_client.is_(False),
+                Organization.org_type.in_(TEAM_ORG_TYPES),
+            )
         )
     ).all()
     if not rows:

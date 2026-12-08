@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db
 from src.core.dependencies import OrgContext, get_current_org
+from src.core.permissions import require
 from src.core.scoping import is_reseller
 from src.routes._http import bind_scope, http_errors
 from src.services.administration import feature_flags as flags_app
@@ -28,7 +29,7 @@ async def get_feature_flags(org: OrgContext = Depends(get_current_org)) -> dict:
     return read_flags(org.org)
 
 
-@router.put("")
+@router.put("", dependencies=[Depends(require("settings", "edit"))])
 async def put_feature_flags(
     body: PutFlagsRequest,
     org: OrgContext = Depends(get_current_org),

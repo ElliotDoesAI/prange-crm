@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.core.permissions import enforce_module
 from src.core.database import get_db
 from src.core.dependencies import OrgContext, get_current_org
 from src.core.models.activity import Activity
@@ -23,3 +24,6 @@ async def list_calls(
         )
     ).mappings()
     return [dict(row) for row in rows]
+
+
+enforce_module(router, "conversations")

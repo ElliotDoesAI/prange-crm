@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db
 from src.core.dependencies import CurrentUser, OrgContext, get_current_org, get_current_user
 from src.core.models.permissions import ADMIN_MEMBER_ROLES
-from src.core.permissions import require_not_client
+from src.core.permissions import enforce_module, require_not_client
 from src.routes._http import bind_scope, http_errors
 from src.services.administration import permissions as permissions_app
 from src.services.administration import user_prefs as prefs_app
@@ -275,3 +275,6 @@ async def export_audit_log(
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=audit-log.csv"},
     )
+
+
+enforce_module(router, "settings", exempt_paths=("/me", "/me/prefs"))

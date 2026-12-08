@@ -197,7 +197,7 @@ export type SalesTransport = ReturnType<typeof salesTransport>;
 export function salesCanEdit(me: Me | null): boolean {
   if (!me) return false;
   if (me.role === "owner" || me.role === "admin") return true;
-  if (!me.permission_set) return true;
+  if (!me.permission_set) return false;
   const cell = me.permission_set.matrix?.["opportunities"];
   if (!cell || !cell.enabled) return false;
   return !!cell.edit;
@@ -206,7 +206,7 @@ export function salesCanEdit(me: Me | null): boolean {
 export function salesCanView(me: Me | null): boolean {
   if (!me) return false;
   if (me.role === "owner" || me.role === "admin") return true;
-  if (!me.permission_set) return true;
+  if (!me.permission_set) return false;
   const cell = me.permission_set.matrix?.["opportunities"];
   if (!cell || !cell.enabled) return false;
   return !!cell.view;

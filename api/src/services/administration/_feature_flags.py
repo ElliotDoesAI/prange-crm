@@ -37,6 +37,8 @@ class FeatureFlagWorkflows:
     async def put_overrides(
         self, overrides: dict[str, bool], target_org_id: uuid.UUID | None
     ) -> dict[str, Any]:
+        if self.scope.viewer.is_client:
+            raise Forbidden("Staff membership required.")
         actor = self.scope.organization
         if not is_reseller(actor):
             raise Forbidden("A managing workspace is required to change feature settings.")

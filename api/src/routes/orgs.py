@@ -4,6 +4,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.core.permissions import enforce_module
 from src.core.database import get_db
 from src.core.dependencies import (
     CurrentUser,
@@ -348,3 +349,6 @@ async def provision_calendar(
 ) -> dict:
     with http_errors():
         return await org_directory_app(db, user).provision_calendar(org_id, body)
+
+
+enforce_module(router, "settings")

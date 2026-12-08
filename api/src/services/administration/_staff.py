@@ -6,10 +6,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.models.crm import Tenant
 from src.core.models.organization import OrgMember
-from src.core.models.permissions import PermissionSet
 from src.core.permissions import ensure_default_sets
 from src.core.scope import Scope
-from src.services._errors import BadGateway, Conflict, InvalidInput, NotFound, ServiceUnavailable
+from src.services._errors import BadGateway, Conflict, Forbidden, InvalidInput, NotFound, ServiceUnavailable
 
 MUTATING_ROLES = {"owner", "admin"}
 VALID_ROLES = {"owner", "admin", "member"}
@@ -21,6 +20,8 @@ class StaffWorkflows:
         self.db = scope.db
 
     async def list(self) -> list[dict[str, Any]]:
+        if self.scope.viewer.is_client:
+            raise Forbidden("Staff membership required.")
         result = await self.db.execute(
             select(OrgMember)
             .where(OrgMember.org_id == self.scope.organization_id)
@@ -74,19 +75,10 @@ class StaffWorkflows:
             if isinstance(user_id, str):
                 user_id = uuid.UUID(user_id)
         assert user_id is not None
-        eff_role = role
-        client_set_id: uuid.UUID | None = None
-        if is_client:
-            eff_role = "member"
-            await ensure_default_sets(self.db, self.scope.organization_id)
-            client_set_id = (
-                await self.db.execute(
-                    select(PermissionSet.id).where(
-                        PermissionSet.org_id == self.scope.organization_id,
-                        PermissionSet.name == "Client",
-                    )
-                )
-            ).scalar_one_or_none()
+        eff_role = "member" if is_client else role
+        default_name = "Client" if is_client else "Standard User"
+        sets = await ensure_default_sets(self.db, self.scope.organization_id)
+        default_set = next(ps for ps in sets if ps.name == default_name)
         already_member = False
         existing = await get_member(self.db, self.scope.organization_id, user_id)
         if existing is not None:
@@ -95,8 +87,7 @@ class StaffWorkflows:
                 existing.is_client = True
                 if existing.role in MUTATING_ROLES:
                     existing.role = "member"
-                if existing.permission_set_id is None and client_set_id is not None:
-                    existing.permission_set_id = client_set_id
+                existing.permission_set_id = default_set.id
                 await self.db.flush()
         else:
             member = OrgMember(
@@ -104,7 +95,7 @@ class StaffWorkflows:
                 user_id=user_id,
                 role=eff_role,
                 is_client=is_client,
-                permission_set_id=client_set_id,
+                permission_set_id=default_set.id,
             )
             self.db.add(member)
             try:

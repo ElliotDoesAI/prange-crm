@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db
 from src.core.dependencies import OrgContext, get_current_org
-from src.core.permissions import require
+from src.core.permissions import enforce_module, require
 from src.routes._http import bind_scope, http_errors
 from src.services.work_control import agent_governance as agent_governance_app
 
@@ -156,3 +156,6 @@ async def reject(
             email=org.user.email,
             reason=body.reason if body else None,
         )
+
+
+enforce_module(router, "agents")

@@ -77,18 +77,18 @@ WINDOW_PATH_TABLE: tuple[tuple[str, str], ...] = (
     ("/api/v1/impersonatable-users", "/dashboard/settings"),
     ("/api/v1/audit-log", "/dashboard/settings"),
 )
-WINDOW_UNGATED: dict[str, str] = {
-    "/api/v1/me": "identity bootstrap; /me returns raw client_window and is not the lockstep channel",
-    "/api/v1/me/prefs": "per-user UI prefs blob, not a curated nav surface",
-    "/api/v1/device-tokens": "mobile push device binding, not a curated nav surface",
-    "/api/v1/notifications": "operator bell, not a curated nav surface",
-    "/api/v1/feature-flags": "flag map required to render any in-window surface",
-    "/api/v1/push": "push transport supporting the signed-in device, not a nav surface",
-    "/api/v1/team": "team chat already refuses clients at the handler; not client-grantable",
-    "/api/v1/staff": "Staff directory for the managing workspace",
-    "/api/v1/pm": "platform work board, not a client nav surface",
-    "/api/v1/action-grants": "org/platform-admin authority surface; not a client nav surface",
-}
+
+
+def _bootstrap_allowed(path: str, method: str) -> bool:
+    if path in {"/api/v1/me", "/api/v1/feature-flags"}:
+        return method == "GET"
+    if path == "/api/v1/me/prefs":
+        return method in {"GET", "PUT"}
+    return any(_path_matches(path, prefix) for prefix in (
+        "/api/v1/device-tokens", "/api/v1/notifications", "/api/v1/push",
+    ))
+
+
 _DEP_CACHE: dict[object, Any] = {}
 
 
@@ -143,9 +143,6 @@ def _path_matches(path: str, prefix: str) -> bool:
 def href_for_request_path(path: str) -> str | None:
     if not isinstance(path, str) or not path:
         return None
-    for prefix in WINDOW_UNGATED:
-        if _path_matches(path, prefix):
-            return None
     best: str | None = None
     best_len = -1
     for prefix, href in WINDOW_PATH_TABLE:
@@ -172,10 +169,10 @@ def _window_dependency(org_dependency: Any):
         if member is None or not bool(getattr(member, "is_client", False)):
             return org
         href = href_for_request_path(request.url.path)
-        if href is None:
+        if _bootstrap_allowed(request.url.path, request.method):
             return org
         allowed = resolve_client_window(org)
-        if href_allowed(href, allowed):
+        if href is not None and href_allowed(href, allowed):
             return org
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=WINDOW_DETAIL)
 

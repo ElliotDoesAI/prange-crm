@@ -35,7 +35,7 @@ def _assignee_scope(org: OrgContext) -> tuple[bool, uuid.UUID]:
 
 
 def _require_platform_persona(org: OrgContext) -> None:
-    if org_type_of(org.org) != ORG_TYPE_PLATFORM:
+    if org.member is None or org.member.is_client or org_type_of(org.org) != ORG_TYPE_PLATFORM:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "The work-item board is platform-only")
 
 

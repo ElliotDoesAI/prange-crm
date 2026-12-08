@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db, get_db_public
 from src.core.dependencies import OrgContext, get_current_org
-from src.core.permissions import require_not_client
+from src.core.permissions import enforce_module, require_not_client
 from src.routes._http import bind_scope, http_errors
 from src.services.creative import funnel_public as funnel_public_app
 from src.services.creative import funnels as funnels_app
@@ -473,3 +473,6 @@ async def public_events(
     with http_errors():
         await funnel_public_app(db).record_events(session_id, events)
     return Response(status_code=204)
+
+
+enforce_module(router, "ads_media")

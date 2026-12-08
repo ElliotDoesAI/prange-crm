@@ -31,7 +31,7 @@ export function hasOrgManageRole(me: ConversationsActor | null | undefined): boo
 export function conversationsCanEdit(me: ConversationsActor | null): boolean {
   if (!me) return false;
   if (hasOrgManageRole(me)) return true;
-  if (!me.permission_set) return true;
+  if (!me.permission_set) return false;
   const cell = me.permission_set.matrix?.["conversations"];
   if (!cell || !cell.enabled) return false;
   return !!cell.edit;

@@ -139,9 +139,9 @@ export function moduleAllows(
   action: "view" | "edit" = "view"
 ): boolean {
 
-  if (!me) return true;
-  if (isAgencyAdmin(me)) return true;
-  if (!me.permission_set) return true;
+  if (!me) return false;
+  if (me.role === "owner" || me.role === "admin") return true;
+  if (!me.permission_set) return false;
   const cell = me.permission_set.matrix?.[module];
   if (!cell || !cell.enabled) return false;
   if (action === "view") return !!cell.view;

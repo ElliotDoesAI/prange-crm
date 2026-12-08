@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_async_session_factory, get_db
 from src.core.dependencies import OrgContext
 from src.core.models.permissions import ADMIN_MEMBER_ROLES
-from src.core.permissions import require
+from src.core.permissions import enforce_module, require
 from src.routes._http import bind_scope, http_errors
 from src.services._errors import InvalidInput
 
@@ -323,3 +323,6 @@ async def activate_grant(
         )
         row = await _authority().get_grant(db, scope.organization_id, id)
     return _grant_out(row)
+
+
+enforce_module(router, "settings")
