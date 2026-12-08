@@ -1,5 +1,6 @@
 from __future__ import annotations
 import uuid
+from typing import Literal
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,12 +29,10 @@ class BridgeCallEvent(BaseModel):
     location_id: str
     call_control_id: str
     event: str
-    direction: str | None = None
+    direction: Literal["inbound", "outbound"]
     contact_id: str | None = None
     status: str | None = None
     duration_sec: int | None = None
-    transcript: str | None = None
-    ai_summary: str | None = None
     disposition: str | None = None
     hangup_cause: str | None = None
     from_number: str | None = None

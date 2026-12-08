@@ -161,13 +161,6 @@ def _validate_action(action: object, *, nested: bool = False) -> dict:
             raise bad("'update_contact_field' requires a 'value'")
     elif kind == "notify":
         need_str("body_template")
-    elif kind == "request_review":
-        ch = action.get("channel")
-        if ch is not None and ch not in ("sms", "email"):
-            raise bad("'request_review' channel must be 'sms' or 'email'")
-        tmpl = action.get("template")
-        if tmpl is not None and (not isinstance(tmpl, str)):
-            raise bad("'request_review' template must be a string")
     elif kind == "schedule":
         timing = present_timing_keys(action)
         if len(timing) != 1:

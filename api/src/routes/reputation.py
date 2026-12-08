@@ -16,7 +16,6 @@ class ConfigBody(BaseModel):
     place_id: str | None = Field(default=None, max_length=255)
     review_url: str | None = Field(default=None, max_length=500)
     request_template: str | None = Field(default=None, max_length=2000)
-    auto_send: bool | None = Field(default=None)
     auto_channel: str | None = Field(default=None, max_length=16)
     auto_template: str | None = Field(default=None, max_length=2000)
     dedupe_days: int | None = Field(default=None, ge=0, le=3650)

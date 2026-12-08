@@ -251,7 +251,12 @@ export default function ThreadScreen() {
       <Modal visible={consentOpen} transparent onRequestClose={() => setConsentOpen(false)}>
         <View style={styles.menuBackdrop}><View style={styles.menu}>
           <Text>How did the contact give or withdraw permission to call?</Text>
-          <TextInput value={consentMethod} onChangeText={setConsentMethod} maxLength={250} style={styles.input} />
+          {["In person", "Verbal", "Written"].map(method => (
+            <TouchableOpacity key={method} accessibilityRole="radio"
+              accessibilityState={{checked: consentMethod === method}} onPress={() => setConsentMethod(method)}>
+              <Text>{consentMethod === method ? "✓ " : ""}{method}</Text>
+            </TouchableOpacity>
+          ))}
           {[true, false].map(granted => <TouchableOpacity key={String(granted)} disabled={!consentMethod.trim()}
             onPress={async () => {
               try {

@@ -62,10 +62,6 @@ def build_schedule_user_data(contact: Contact) -> dict[str, Any]:
         user_data["fbc"] = fbc
     elif fbclid:
         user_data["fbc"] = f"fb.1.{int(time.time() * 1000)}.{fbclid}"
-    if attribution.get("client_ip"):
-        user_data["client_ip_address"] = attribution["client_ip"]
-    if attribution.get("client_ua"):
-        user_data["client_user_agent"] = attribution["client_ua"]
     return user_data
 
 
@@ -133,9 +129,9 @@ async def maybe_fire_schedule_capi(
         test_event_code = str(cfg.get("test_event_code") or "")
         if test_event_code:
             payload["test_event_code"] = test_event_code
-        url = f"{GRAPH_BASE}/{pixel_id}/events?access_token={access_token}"
+        url = f"{GRAPH_BASE}/{pixel_id}/events"
         async with httpx.AsyncClient(timeout=CAPI_TIMEOUT_S) as client:
-            resp = await client.post(url, json=payload)
+            resp = await client.post(url, json=payload, headers={"Authorization": f"Bearer {access_token}"})
         if resp.status_code >= 400:
             logger.warning("meta_capi.error status=%s", resp.status_code)
             return {"ok": False, "fired": False, "reason": "graph_error", "event_id": event_id}

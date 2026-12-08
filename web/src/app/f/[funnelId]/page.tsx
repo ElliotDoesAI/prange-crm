@@ -58,5 +58,12 @@ export default async function PublicFunnelPage({
   const previewToken = firstString(sp?.preview_token);
   const funnel = await load(funnelId, previewToken);
   if (!funnel) notFound();
-  return <FunnelRuntime funnel={funnel} previewToken={previewToken} />;
+  return (
+    <>
+      <p className="px-4 py-2 text-center text-sm">
+        This page records step views and bookings with a session ID that links events from your visit.
+      </p>
+      <FunnelRuntime funnel={funnel} previewToken={previewToken} />
+    </>
+  );
 }

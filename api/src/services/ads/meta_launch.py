@@ -86,7 +86,12 @@ async def launch_meta(
     adset_cfg = rendered.get("adset") or {}
     creative_cfg = rendered.get("creative") or {}
     destination = rendered.get("destination") or {}
-    daily_budget = int(budget_cents or campaign_cfg.get("daily_budget_cents") or 5000)
+    raw_budget = budget_cents if budget_cents is not None else campaign_cfg.get("daily_budget_cents")
+    if isinstance(raw_budget, str) and raw_budget.isascii() and raw_budget.isdecimal():
+        raw_budget = int(raw_budget)
+    if type(raw_budget) is not int or raw_budget < 1:
+        raise MetaLaunchError("A positive daily_budget_cents is required")
+    daily_budget = raw_budget
     objective = OBJECTIVE_MAP.get(
         str(campaign_cfg.get("objective", "leads")).lower(), "OUTCOME_LEADS"
     )

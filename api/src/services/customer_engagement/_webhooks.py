@@ -131,16 +131,13 @@ def _merge_quiz(existing: dict | None, quiz: dict | None) -> dict:
 
 
 def _call_body(meta: dict) -> str:
-    direction = meta.get("direction") or "outbound"
+    direction = meta["direction"]
     dur = meta.get("duration_sec")
     parts = [f"{('Inbound' if direction == 'inbound' else 'Outbound')} call"]
     if isinstance(dur, int):
         parts.append(f"{dur}s")
     if meta.get("disposition"):
         parts.append(str(meta["disposition"]))
-    if meta.get("ai_summary"):
-        summary = str(meta["ai_summary"]).strip().splitlines()[0]
-        parts.append(summary[:140])
     return " · ".join(parts)
 
 
@@ -359,8 +356,6 @@ class IntegrationWebhooks:
                 "direction": payload.direction,
                 "status": payload.status,
                 "duration_sec": payload.duration_sec,
-                "transcript": payload.transcript,
-                "ai_summary": payload.ai_summary,
                 "disposition": payload.disposition,
                 "hangup_cause": payload.hangup_cause,
                 "from_number": payload.from_number,
@@ -391,7 +386,7 @@ class IntegrationWebhooks:
                 org_id=org_id,
                 contact_id=contact.id if contact else None,
                 kind="call",
-                direction=payload.direction or "outbound",
+                direction=payload.direction,
                 body=_call_body(meta),
                 actor=rep_actor or "system",
                 provider_message_id=payload.call_control_id,
@@ -406,8 +401,7 @@ class IntegrationWebhooks:
             act.body = _call_body(meta)
             if contact and act.contact_id is None:
                 act.contact_id = contact.id
-            if payload.direction:
-                act.direction = payload.direction
+            act.direction = payload.direction
             if rep_actor and act.actor in (None, "", "system"):
                 act.actor = rep_actor
         await self.db.flush()

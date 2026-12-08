@@ -3,6 +3,7 @@
 import base64
 import os
 import re
+from typing import Literal
 from uuid import uuid4
 
 import httpx
@@ -144,19 +145,18 @@ async def reply(thread_id: str, data: Reply):
 
 class CallConsent(BaseModel):
     granted: bool
-    method: str = Field(min_length=1, max_length=250)
+    method: Literal["In person", "Verbal", "Written"]
 
 
 @app.post("/conversations/{thread_id}/call-consent")
 def record_call_consent(thread_id: str, data: CallConsent, user=Depends(member)):
+    """Record the signed-in staff member's attestation of callback consent or withdrawal."""
     thread_by_id(thread_id)
     if not user.get("user_id"):
         raise HTTPException(403, "Staff identity required")
-    if not data.method.strip():
-        raise HTTPException(422, "Describe how consent was obtained or withdrawn")
     with database() as db:
         db.execute("INSERT INTO call_consent (thread, granted, actor, method) VALUES (?, ?, ?, ?)",
-                   (thread_id, data.granted, user["user_id"], data.method.strip()))
+                   (thread_id, data.granted, user["user_id"], data.method))
     return {"granted": data.granted}
 
 

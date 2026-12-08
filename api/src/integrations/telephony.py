@@ -178,7 +178,7 @@ async def send_sms(
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(20.0)) as http:
             resp = await http.post(url, json=payload, headers=headers)
-        if resp.status_code >= 400:
+        if not resp.is_success:
             logger.warning("telephony.http status=%s", resp.status_code)
             detail = ""
             try:
@@ -196,14 +196,15 @@ async def send_sms(
                     },
                     receipt,
                 )
-            if resp.status_code in (404, 501):
-                return _stamp_authority({"status": "queued"}, receipt)
             return _stamp_authority({"status": "failed"}, receipt)
         data = resp.json() if resp.content else {}
+        message_id = data.get("provider_message_id") or data.get("message_id")
+        if not isinstance(message_id, str) or not message_id.strip():
+            return _stamp_authority({"status": "failed"}, receipt)
         return _stamp_authority(
             {
                 "status": "sent",
-                "provider_message_id": data.get("provider_message_id") or data.get("message_id"),
+                "provider_message_id": message_id.strip(),
             },
             receipt,
         )
@@ -211,4 +212,4 @@ async def send_sms(
         raise
     except Exception as exc:
         logger.warning("telephony.send_sms.error %s", type(exc).__name__)
-        return _stamp_authority({"status": "queued"}, receipt)
+        return _stamp_authority({"status": "failed"}, receipt)

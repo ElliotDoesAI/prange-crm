@@ -92,8 +92,13 @@ class PhoneTests(unittest.IsolatedAsyncioTestCase):
         thread = (await self.client.get("/conversations")).json()["conversations"][0]["id"]
         path = f"/conversations/{thread}"
         self.assertEqual((await self.client.post(path + "/bridge")).status_code, 409)
+        invalid = await self.client.post(path + "/call-consent", json={"granted": True, "method": "other"})
+        self.assertEqual(invalid.status_code, 422)
         decision = await self.client.post(path + "/call-consent", json={"granted": True, "method": "In person"})
         self.assertEqual(decision.status_code, 200)
+        with service.database() as db:
+            row = db.execute("SELECT actor, method FROM call_consent WHERE thread=?", (thread,)).fetchone()
+        self.assertEqual(tuple(row), ("staff-fixture", "In person"))
         self.assertEqual((await self.client.post(path + "/bridge")).status_code, 200)
         leg = self.provider.await_args.kwargs["body"]
         self.assertEqual(leg["to"], "+12025550102")

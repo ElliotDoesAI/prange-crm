@@ -10,7 +10,7 @@ from src.core.models.automation import SCHEDULED_STATUSES, ScheduledAction
 from src.core.models.crm import Contact, Conversation, Tag, Tenant
 from src.core.scope import Scope
 from src.integrations.telephony import send_sms
-from src.services._errors import BadRequest, Forbidden, InvalidInput, NotFound
+from src.services._errors import BadGateway, BadRequest, Forbidden, InvalidInput, NotFound
 from src.services.timeline import record
 
 logger = logging.getLogger(__name__)
@@ -100,6 +100,8 @@ class AutomationHooks:
             body=text,
             from_number=sms_from,
         )
+        if not result.get("provider_message_id"):
+            raise BadGateway("SMS acceptance was not confirmed.")
         act = await record(
             self.db,
             org_id=tenant.org_id,

@@ -830,14 +830,18 @@ async def act_notify(
             rid_n = None
             try:
                 rid_n = await _receipt_open("notify_sms", num)
-                await send_sms(
+                result = await send_sms(
                     db=db,
                     location_id=tenant.location_id,
                     to=num,
                     body=rendered,
                     from_number=sms_from,
                 )
-                await _receipt_stamp(rid_n, "sent", None)
+                message_id = result.get("provider_message_id")
+                if not message_id:
+                    await _receipt_stamp(rid_n, "failed", None)
+                    continue
+                await _receipt_stamp(rid_n, "sent", message_id)
                 sent_count += 1
             except Exception as exc:
                 logger.warning('automations.notify.sms_failed type=%s', type(exc).__name__)
@@ -855,7 +859,6 @@ _CONTACT_REQUIRED = {
     "send_email",
     "move_stage",
     "update_contact_field",
-    "request_review",
 }
 
 
@@ -895,6 +898,9 @@ async def act_send_sms(
     result = await send_sms(
         location_id=tenant.location_id, to=contact.phone, body=text, from_number=sms_from, db=db
     )
+    if not result.get("provider_message_id"):
+        await _receipt_stamp(rid, "failed", None)
+        return "failed"
     await _receipt_stamp(rid, result.get("status"), result.get("provider_message_id"))
     await record(
         db,

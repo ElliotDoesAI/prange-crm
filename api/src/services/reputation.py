@@ -50,7 +50,7 @@ def normalize_config(stored: Any) -> dict[str, Any]:
         "request_template": template,
         "configured": bool(review_url),
         "reviews": reviews,
-        "auto_send": bool(blob.get("auto_send", False)),
+        "auto_send": False,
         "auto_channel": auto_channel,
         "auto_template": auto_template,
         "dedupe_days": dedupe_days,
@@ -66,8 +66,7 @@ def apply_config_update(stored: Any, body: dict[str, Any]) -> dict[str, Any]:
     if "request_template" in body:
         tmpl = body.get("request_template")
         blob["request_template"] = tmpl.strip() if isinstance(tmpl, str) else ""
-    if "auto_send" in body:
-        blob["auto_send"] = bool(body.get("auto_send"))
+    blob.pop("auto_send", None)
     if "auto_channel" in body:
         ch = str(body.get("auto_channel") or "sms").strip().lower()
         blob["auto_channel"] = ch if ch in ("sms", "email") else "sms"

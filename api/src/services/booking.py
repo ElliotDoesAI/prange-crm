@@ -730,6 +730,8 @@ async def _send_confirmation_sms(
     except Exception as exc:
         logger.warning("booking.sms.error org=%s %s", org_id, type(exc).__name__)
         return
+    if not result.get("provider_message_id"):
+        return
     from sqlalchemy import text as sa_text
 
     try:

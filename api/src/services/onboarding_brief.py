@@ -8,6 +8,8 @@ logger = logging.getLogger(__name__)
 _RAW_CARD_LIMIT = 3500
 _REDACT_KEYS = frozenset(
     {
+        "ein", "street", "address", "addressstreet", "addresscity", "addressstate",
+        "addresszip", "businessemail", "businessphone", "streetaddress", "businessaddress",
         "domainpassword",
         "domainusername",
         "domaintwofactorenabled",
@@ -125,7 +127,19 @@ def company_name(intake_data: dict | None) -> str | None:
     return name if name and name != "New client" else None
 
 
+def _safe_fields(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {
+            key: _safe_fields(item) for key, item in value.items()
+            if key.lower().replace("_", "").replace("-", "") not in _REDACT_KEYS
+        }
+    if isinstance(value, list):
+        return [_safe_fields(item) for item in value]
+    return value
+
+
 def _grounding_facts(data: dict) -> str:
+    data = _safe_fields(data)
     parts: list[str] = []
     for key in sorted(data.keys()):
         if key.lower() in _REDACT_KEYS:
