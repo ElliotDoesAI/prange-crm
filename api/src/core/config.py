@@ -1,5 +1,6 @@
 import hmac
 from enum import StrEnum
+from ipaddress import IPv4Network, IPv6Network
 from typing import Literal
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -23,8 +24,9 @@ class Settings(BaseSettings):
     calcom_username: str = ""
     calcom_event_types: dict[str, dict[str, int]] = {}
     app_name: str = "CRM"
+    trusted_proxies: list[IPv4Network | IPv6Network] = []
     cors_origins: list[str] = []
-    app_env: Literal["development", "staging", "production"] = "development"
+    app_env: Literal["development", "staging", "production"] = "production"
 
     @property
     def environment(self) -> str:
@@ -48,50 +50,50 @@ class Settings(BaseSettings):
     team_attachment_sweep_cap: int = Field(default=2000, ge=1)
     org_purge_grace_days: int = Field(default=30, ge=1)
     dispatch_geocoder_url: str = ""
-    database_url: str = ""
+    database_url: str = Field(default="", repr=False)
     db_pool_size: int = Field(default=5, ge=1, le=20)
     db_max_overflow: int = Field(default=10, ge=0, le=50)
     db_pool_timeout: int = Field(default=30, ge=5, le=120)
-    redis_url: str = ""
+    redis_url: str = Field(default="", repr=False)
     supabase_url: str = ""
     supabase_jwt_secret: str = Field(default="", repr=False)
-    supabase_service_role_key: str = Field(default="")
-    supabase_anon_key: str = Field(default="")
-    bridge_crm_shared_secret: str = Field(default="")
-    integrations_webhook_secret: str = Field(default="")
+    supabase_service_role_key: str = Field(default="", repr=False)
+    supabase_anon_key: str = Field(default="", repr=False)
+    bridge_crm_shared_secret: str = Field(default="", repr=False)
+    integrations_webhook_secret: str = Field(default="", repr=False)
     telephony_base_url: str = ""
-    telephony_shared_secret: str = Field(default="")
+    telephony_shared_secret: str = Field(default="", repr=False)
     google_oauth_client_id: str = Field(default="")
-    google_oauth_client_secret: str = Field(default="")
-    secrets_encryption_keys: str = Field(default="")
+    google_oauth_client_secret: str = Field(default="", repr=False)
+    secrets_encryption_keys: str = Field(default="", repr=False)
     google_calendar_oauth_client_id: str = Field(default="")
-    google_calendar_oauth_client_secret: str = Field(default="")
+    google_calendar_oauth_client_secret: str = Field(default="", repr=False)
     public_base_url: str = ""
     trigger_links_base_url: str = ""
-    calcom_webhook_secret: str = Field(default="")
+    calcom_webhook_secret: str = Field(default="", repr=False)
     calcom_default_location_id: str = Field(default="")
-    stripe_secret_key: str = ""
-    stripe_webhook_secret: str = ""
-    stripe_sandbox_secret_key: str = Field(default="")
+    stripe_secret_key: str = Field(default="", repr=False)
+    stripe_webhook_secret: str = Field(default="", repr=False)
+    stripe_sandbox_secret_key: str = Field(default="", repr=False)
     stripe_connect_live: bool = Field(default=False)
-    stripe_connect_live_secret_key: str = Field(default="")
+    stripe_connect_live_secret_key: str = Field(default="", repr=False)
     llm_provider: Literal["openrouter", "azure", "gemini"] = Field(default="openrouter")
-    openrouter_api_key: str = Field(default="")
-    azure_openai_api_key: str = Field(default="")
+    openrouter_api_key: str = Field(default="", repr=False)
+    azure_openai_api_key: str = Field(default="", repr=False)
     azure_openai_base_url: str = ""
     azure_openai_model: str = Field(default="openai/gpt-4.1")
-    gemini_api_key: str = Field(default="")
+    gemini_api_key: str = Field(default="", repr=False)
     gemini_default_model: str = Field(default="gemini-2.5-pro")
     kb_embedding_provider: Literal["none", "azure", "gemini"] = Field(default="none")
     kb_azure_embedding_deployment: str = Field(default="")
     kb_gemini_embedding_model: str = Field(default="gemini-embedding-001")
-    tavily_api_key: str = Field(default="")
-    gbp_refresh_token: str = ""
+    tavily_api_key: str = Field(default="", repr=False)
+    gbp_refresh_token: str = Field(default="", repr=False)
     app_base_url: str = ""
     agent_team_chat_enabled: bool = Field(default=False)
-    team_bot_secret: str = Field(default="")
-    vapid_public_key: str = Field(default="")
-    vapid_private_key: str = Field(default="")
+    team_bot_secret: str = Field(default="", repr=False)
+    vapid_public_key: str = Field(default="", repr=False)
+    vapid_private_key: str = Field(default="", repr=False)
     vapid_subject: str = ""
     checkout_landing_path: str = Field(
         default="", pattern="^(?:|/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]*)$"
@@ -104,35 +106,35 @@ class Settings(BaseSettings):
 
     checkout_public_base_url: str = ""
     docuseal_base_url: str = ""
-    docuseal_api_key: str = Field(default="")
-    docuseal_webhook_secret: str = Field(default="")
+    docuseal_api_key: str = Field(default="", repr=False)
+    docuseal_webhook_secret: str = Field(default="", repr=False)
     docuseal_archive_bucket: str = ""
     docuseal_master_template_id: int = Field(default=0)
-    jobber_client_secret: str = Field(default="")
-    jobber_webhook_secret: str = Field(default="")
+    jobber_client_secret: str = Field(default="", repr=False)
+    jobber_webhook_secret: str = Field(default="", repr=False)
     intuit_client_id: str = Field(default="")
-    intuit_client_secret: str = Field(default="")
+    intuit_client_secret: str = Field(default="", repr=False)
     intuit_environment: str = Field(default="sandbox")
     intuit_redirect_uri: str = Field(default="")
-    google_ads_developer_token: str = Field(default="")
+    google_ads_developer_token: str = Field(default="", repr=False)
     google_ads_client_id: str = Field(default="")
-    google_ads_client_secret: str = Field(default="")
-    google_ads_refresh_token: str = Field(default="")
+    google_ads_client_secret: str = Field(default="", repr=False)
+    google_ads_refresh_token: str = Field(default="", repr=False)
     google_ads_login_customer_id: str = Field(default="")
     google_ads_oauth_client_id: str = Field(default="")
-    google_ads_oauth_client_secret: str = Field(default="")
+    google_ads_oauth_client_secret: str = Field(default="", repr=False)
     google_ads_redirect_uri: str = Field(default="")
     postiz_api_url: str = ""
-    postiz_api_key: str = Field(default="")
+    postiz_api_key: str = Field(default="", repr=False)
     meta_app_id: str = Field(default="")
-    meta_app_secret: str = Field(default="")
+    meta_app_secret: str = Field(default="", repr=False)
     meta_ads_redirect_uri: str = Field(default="")
     db_nullpool: bool = Field(default=False)
-    sentry_dsn: str = Field(default="")
-    sentry_webhook_token: str = Field(default="")
-    sentry_webhook_token_previous: str = Field(default="")
+    sentry_dsn: str = Field(default="", repr=False)
+    sentry_webhook_token: str = Field(default="", repr=False)
+    sentry_webhook_token_previous: str = Field(default="", repr=False)
     onboarding_funnel_build_enabled: bool = Field(default=False)
-    funnel_preview_token_secret: str = Field(default="")
+    funnel_preview_token_secret: str = Field(default="", repr=False)
     funnel_host_bases: str = Field(default="")
 
     def verify_caller_secret(self, caller: CallerClass, provided: str | None) -> bool:

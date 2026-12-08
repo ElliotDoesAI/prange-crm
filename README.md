@@ -14,6 +14,8 @@ The product name shown in the app is a setting (`APP_NAME`, default "CRM"), so i
 | `telephony/` | Phone service: inbound call routing, an AI voice agent for inbound calls, voicemail transcription, two-way SMS in a conversation, number management and manual click-to-call. |
 | `docs/` | Astro documentation site. |
 
+The API defaults to production. Set `SECRETS_ENCRYPTION_KEYS` to a Fernet key in staging and production. For local development, set `APP_ENV=development`. Public POST routes require Redis. Start Uvicorn with `--no-proxy-headers` so the API can check forwarded addresses against `TRUSTED_PROXIES`.
+
 Each folder has its own README with setup steps. Every credential comes from environment variables; the `.env.example` files list them with placeholder values.
 
 ## Left out on purpose

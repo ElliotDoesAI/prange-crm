@@ -37,8 +37,8 @@ def _fernet_keys() -> list[bytes]:
         item = part.strip()
         if not item or item.lower().startswith("changeme"):
             continue
-        blob = item.encode("ascii")
         try:
+            blob = item.encode("ascii")
             Fernet(blob)
         except (ValueError, TypeError):
             continue
@@ -55,11 +55,11 @@ def _multi() -> MultiFernet:
 
 def assert_secrets_encryption_ready() -> None:
     env = getattr(settings, "environment", None) or settings.app_env
-    if env != "production":
+    if env == "development":
         return
     if not _fernet_keys():
         raise SecretsUnavailable(
-            "SECRETS_ENCRYPTION_KEYS is required when settings.environment is production"
+            "SECRETS_ENCRYPTION_KEYS is required outside development"
         )
 
 

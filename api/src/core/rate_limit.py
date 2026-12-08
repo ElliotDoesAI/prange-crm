@@ -1,5 +1,7 @@
 from __future__ import annotations
 import logging
+from ipaddress import ip_address
+from src.core.config import settings
 
 logger = logging.getLogger(__name__)
 _cached_client = None
@@ -17,38 +19,33 @@ def _client(redis_url: str):
 async def check_rate_limit(
     key: str, *, limit: int, window_seconds: int, redis_url: str
 ) -> tuple[bool, int]:
+    if not redis_url:
+        return False, window_seconds
     try:
         client = _client(redis_url)
         count = await client.incr(key)
         if count == 1:
             await client.expire(key, window_seconds)
-            return (True, 0)
         if count > limit:
             ttl = await client.ttl(key)
-            return (False, max(int(ttl), 1) if ttl and ttl > 0 else window_seconds)
-        return (True, 0)
+            return False, ttl if ttl > 0 else window_seconds
+        return True, 0
     except Exception as exc:
-        logger.warning("rate_limit.fail_open key=%s %s", key, str(exc)[:200])
-        return (True, 0)
+        logger.warning("rate_limit.unavailable error=%s", type(exc).__name__)
+        return False, window_seconds
 
 
 def client_ip(peer: str | None, forwarded_for: str | None) -> str:
-    import ipaddress
-
     peer = (peer or "").strip() or "unknown"
     try:
-        peer_private = (
-            ipaddress.ip_address(peer).is_private or ipaddress.ip_address(peer).is_loopback
-        )
+        address = ip_address(peer)
+        for hop in reversed((forwarded_for or "").split(",")):
+            if not any(address in network for network in settings.trusted_proxies):
+                break
+            address = ip_address(hop.strip())
+        return str(address)
     except ValueError:
-        peer_private = False
-    if peer_private and forwarded_for:
-        last = forwarded_for.split(",")[-1].strip()
-        try:
-            return str(ipaddress.ip_address(last))
-        except ValueError:
-            return peer
-    return peer
+        return peer
 
 
 def reset_client() -> None:

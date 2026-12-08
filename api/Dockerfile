@@ -20,4 +20,4 @@ COPY pyproject.toml .
 COPY src/ src/
 RUN pip install --no-cache-dir -e .
 
-CMD ["uvicorn", "src.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+CMD ["uvicorn", "src.app:app", "--no-proxy-headers", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]

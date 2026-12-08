@@ -13,7 +13,7 @@ python -m pip install -e ".[local]"
 alembic upgrade head
 ```
 
-4. Start the server with `uvicorn src.app:app --reload` and run the tests with `pytest`.
+4. Set `APP_ENV=development` in your local .env. Start the server with `uvicorn src.app:app --env-file .env --no-proxy-headers --reload` and run the tests with `pytest`.
 
 Provider integrations (payments, calendars, mail, accounting, transcription, LLMs) read their credentials from the environment and are untested against live accounts in this copy.
 
